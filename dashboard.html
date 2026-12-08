@@ -1,27 +1,51 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workspace | ResolveDesk</title><link rel="stylesheet" href="assets/style.css"><style>
-.dashboard-content{max-width:1600px}.welcome-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:23px 25px;border-radius:16px;background:linear-gradient(110deg,#eeecff,#f7f5ff 60%,#e9f8f2);margin-bottom:22px}.welcome-banner h1{font:800 23px Manrope;margin:0 0 5px}.welcome-banner p{margin:0;color:#78839a;font-size:12px}.welcome-mark{height:54px;width:54px;display:grid;place-items:center;border-radius:16px;background:#fff;color:#6858d5;font-size:24px;box-shadow:0 8px 22px #4e438c16}.role-chip{display:inline-flex;padding:5px 10px;border-radius:20px;background:#eeebff;color:#6555c9;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}.dashboard-content .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.quick-card{background:#fff;border:1px solid #e8ebf3;border-radius:13px;padding:17px;display:flex;align-items:center;gap:13px;color:#27314a}.quick-card .q-icon{width:38px;height:38px;border-radius:11px;background:#f0edff;color:#6759ce;display:grid;place-items:center;font-size:17px}.quick-card b{display:block;font-size:12px}.quick-card small{color:#8993a7;font-size:10px}.quick-card:hover{border-color:#c9c2f7;transform:translateY(-2px)}.toolbar{display:flex;gap:9px;align-items:center}.toolbar input{padding:10px 12px;border:1px solid #e7eaf1;border-radius:9px;font:12px 'DM Sans';max-width:210px}.topbar-user .avatar{width:34px;height:34px}.mobile-hint{display:none}
-@media(max-width:800px){.dashboard-content .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-grid{grid-template-columns:1fr 1fr}.welcome-banner{padding:18px}.toolbar{flex-wrap:wrap}}@media(max-width:520px){.quick-grid{grid-template-columns:1fr}.welcome-mark{display:none}.dashboard-content .page-heading h1{font-size:23px}}
- 
-.dashboard-sidebar .sidebar-profile{width:calc(100% - 28px);margin:20px 14px 25px;padding:11px 10px;display:flex;align-items:center;gap:10px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff0b;color:#fff;text-align:left;cursor:pointer}
-.sidebar-avatar{width:35px;height:35px;border-radius:11px;background:linear-gradient(140deg,#8b7cf3,#5d4bd1);display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}
-.sidebar-profile-copy{min-width:0;flex:1}.sidebar-profile-copy b,.sidebar-profile-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sidebar-profile-copy b{font-size:11px}.sidebar-profile-copy small{font-size:9px;color:#aeb5d0;margin-top:2px}.profile-edit-icon{color:#b9b4ff;font-size:15px}
-.side-link{cursor:pointer}.side-link.active{background:linear-gradient(110deg,#713de0,#6438d0)!important;color:#fff!important}
-.profile-modal{display:none;position:fixed;inset:0;background:#11172c88;z-index:100;align-items:center;justify-content:center;padding:18px}.profile-modal.open{display:flex}.profile-dialog{position:relative;background:white;border-radius:18px;padding:30px;width:min(100%,440px);box-shadow:0 25px 80px #11172c44}.profile-dialog h2{font:800 24px Manrope;margin:8px 0}.profile-dialog>p{font-size:12px;color:#8791a4;margin:0 0 22px}.profile-close{position:absolute;right:17px;top:12px;border:0;background:none;font-size:26px;color:#7c8496;cursor:pointer}.profile-dialog label{display:flex;flex-direction:column;gap:7px;margin:13px 0;color:#4d5870;font-size:11px;font-weight:700}.profile-dialog input{border:1px solid #e3e7ef;border-radius:9px;padding:12px;font:13px 'DM Sans';outline:none}.profile-dialog input:focus{border-color:#8b80e8}.profile-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
-.view-intro{margin:4px 0 18px;color:#8490a3;font-size:13px}.management-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}.management-card{background:#fff;border:1px solid #e8ebf3;border-radius:14px;padding:19px}.management-card b{display:block;font:700 15px Manrope;margin-bottom:6px}.management-card p{margin:0;color:#8b95a7;font-size:11px}.management-card .btn{margin-top:14px}
-@media(max-width:800px){.dashboard-sidebar .sidebar-profile{margin-top:14px}.management-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.management-grid{grid-template-columns:1fr}.profile-dialog{padding:24px}}
-</style></head>
-<body class="dashboard-mode"><div class="dashboard-layout"><aside class="dashboard-sidebar"><a class="sidebar-brand" href="index.html"><span class="sidebar-logo">R</span><span><b>ResolveDesk</b><small>COMPLAINT MANAGEMENT</small></span></a><button class="sidebar-profile" id="editProfileBtn" type="button" aria-label="Edit profile">
-<span class="sidebar-avatar" id="sideAvatar">A</span><span class="sidebar-profile-copy"><b id="sideName">Alex Morgan</b><small id="sideRole">Administrator</small></span><span class="profile-edit-icon">✎</span></button>
-<div class="sidebar-caption">WORKSPACE</div><nav id="sideNav"></nav><div class="sidebar-bottom"><a class="side-logout" href="#" id="logoutBtn"><span>↪</span>Sign out</a></div></aside>
-<div class="dashboard-main"><header class="dashboard-topbar"><div class="topbar-greeting">Workspace overview<small id="topSubtitle">Your complaint activity at a glance</small></div><div class="topbar-user"><span class="avatar" id="userAvatar">D</span><span><b id="userName">Demo User</b><small id="userRole">User workspace</small></span></div></header>
-<main class="dashboard-content"><div class="welcome-banner"><div><span class="role-chip" id="roleChip">User workspace</span><h1 id="welcomeTitle">Welcome back!</h1><p id="welcomeText">Here is what is happening in your workspace today.</p></div><div class="welcome-mark" id="welcomeMark">✦</div></div>
-<div class="page-heading"><h1 id="pageTitle">Dashboard</h1><p id="pageDescription">Monitor your complaint activity and updates.</p></div>
-<div class="stats-grid" id="statsGrid"></div>
-<div class="section-head"><div><h2 id="tableTitle">Recent complaints</h2><p id="tableDescription">Latest activity across your workspace</p></div><div class="toolbar"><input type="search" id="searchComplaints" placeholder="Search complaints…" aria-label="Search complaints"><a class="btn btn-primary" href="submit-complaint.html" id="newComplaintBtn">＋ New complaint</a></div></div>
-<div class="table-wrap"><table id="complaintTable"><thead><tr><th>COMPLAINT</th><th>CATEGORY</th><th>SUBMITTED</th><th>PRIORITY</th><th>STATUS</th></tr></thead><tbody id="complaintRows"></tbody></table></div>
-<div class="quick-grid" id="quickActions"></div><div class="demo-note"><b>Static demo:</b> This role-based interface uses sample data and browser storage only. It does not provide secure authentication, shared accounts, or a live database.</div>
-</main></div></div>
-<div class="profile-modal" id="profileModal" aria-hidden="true"><div class="profile-dialog"><button class="profile-close" id="closeProfile" type="button">×</button><span class="role-chip">YOUR PROFILE</span><h2>Edit profile</h2><p>Update the display name and email for this browser demo.</p><form id="profileForm"><label>Full name<input id="profileName" required maxlength="60"></label><label>Email address<input id="profileEmail" type="email" required></label><label>Display role<input id="profileRole" disabled></label><div class="profile-actions"><button class="btn btn-outline" id="cancelProfile" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div></form></div></div>
-<script src="assets/app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ResolveDesk | Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/role-dashboard.css">
+</head>
+<body class="dashboard-mode rd-app">
+  <div class="rd-layout">
+    <aside class="rd-sidebar">
+      <a class="rd-brand" href="index.html"><span class="rd-brand-icon">✓</span><span><b>ResolveDesk</b><small>COMPLAINT MANAGEMENT</small></span></a>
+      <button class="rd-profile" id="editProfileBtn" type="button">
+        <span class="rd-avatar" id="sideAvatar">A</span>
+        <span class="rd-profile-copy"><b id="sideName">Alex Morgan</b><small id="sideRole">Administrator</small></span>
+        <span class="rd-edit">⌄</span>
+      </button>
+      <div class="rd-nav-label">WORKSPACE</div>
+      <nav id="sideNav" class="rd-nav" aria-label="Dashboard navigation"></nav>
+      <a href="#" class="rd-logout" id="logoutBtn">↪ <span>Sign out</span></a>
+      <div class="rd-sidebar-decoration"></div>
+    </aside>
+
+    <section class="rd-main">
+      <header class="rd-topbar">
+        <div class="rd-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search complaints, users, or IDs..."></div>
+        <div class="rd-top-actions"><button class="rd-icon-btn" type="button" aria-label="Notifications">♧<i></i></button><div class="rd-date" id="todayDate"></div><button class="rd-role-pill" type="button" id="roleBadge">Workspace ▾</button></div>
+      </header>
+      <main class="rd-content" id="dashboardRoot" aria-live="polite"></main>
+    </section>
+  </div>
+
+  <div class="rd-modal" id="profileModal" aria-hidden="true">
+    <div class="rd-modal-card" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <button class="rd-modal-close" id="closeProfile" type="button" aria-label="Close">×</button>
+      <span class="rd-eyebrow">ACCOUNT SETTINGS</span><h2 id="profileTitle">Edit profile</h2><p>Update the profile details shown in this browser demo.</p>
+      <form id="profileForm">
+        <label>Full name<input id="profileName" maxlength="60" required></label>
+        <label>Email address<input id="profileEmail" type="email" required></label>
+        <label>Account role<input id="profileRole" disabled></label>
+        <div class="rd-modal-actions"><button class="rd-btn rd-btn-light" id="cancelProfile" type="button">Cancel</button><button class="rd-btn rd-btn-primary" type="submit">Save changes</button></div>
+      </form>
+    </div>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

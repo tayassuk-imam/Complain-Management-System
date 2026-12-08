@@ -4,6 +4,9 @@ This package is a **static front-end demonstration** of ResolveDesk, a Complaint
 
 ## Pages
 - `index.html` — landing page
+- `about.html` — About page
+- `features.html` — Features page
+- `contact.html` — Contact page (demo confirmation only)
 - `login.html` — demo sign-in screen
 - `register.html` — demo registration screen
 - `dashboard.html` — sample dashboard and complaint list

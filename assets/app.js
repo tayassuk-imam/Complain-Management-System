@@ -53,7 +53,10 @@
   const user={...ACCOUNTS[role],...session};
   const photoKey = `rd_profile_photo_${role}`;
   let profilePhoto = localStorage.getItem(photoKey) || '';
-  const avatarMarkup = (name, photo, extra='') => photo ? `<img class="rd-avatar-image ${extra}" src="${photo}" alt="Profile photo">` : escapeHTML((name||'U').charAt(0).toUpperCase());
+  const cropKey = `rd_profile_crop_${role}`;
+  let photoCrop = read(cropKey, {x:50,y:50,zoom:100});
+  const cropStyle = () => `object-position:${photoCrop.x}% ${photoCrop.y}%;transform:scale(${photoCrop.zoom/100});transform-origin:center`;
+  const avatarMarkup = (name, photo, extra='') => photo ? `<img class="rd-avatar-image ${extra}" src="${photo}" alt="Profile photo" style="${cropStyle()}">` : escapeHTML((name||'U').charAt(0).toUpperCase());
   const staff=[{name:'Taylor Reed',dept:'IT Support',assigned:8,active:5,rate:62},{name:'Sadia Islam',dept:'Facilities',assigned:6,active:4,rate:67},{name:'Fahim Rahman',dept:'Service',assigned:4,active:3,rate:75},{name:'Mousumi Akter',dept:'Academic',assigned:3,active:2,rate:66}];
   const configs={
     admin:{badge:'ADMINISTRATOR',title:'Admin Control Center',welcome:`Welcome back, ${user.name}!`,desc:'Manage complaints, people, assignments and overall service performance.',nav:[['▦','Overview','overview'],['▤','All complaints','complaints'],['♟','User management','users'],['▣','Staff assignments','assignments'],['▥','Reports & analytics','reports'],['⚙','System settings','settings'],['♙','My profile','profile']]},
@@ -67,12 +70,7 @@
   nav.innerHTML=config.nav.map((n,i)=>`<a href="#${n[2]}" data-view="${n[2]}" class="${i===0?'active':''}"><span>${n[0]}</span>${n[1]}</a>`).join('');
 
   function stats(items){return `<div class="rd-stats">${items.map(x=>`<article class="rd-stat"><span class="rd-stat-icon ${x[3]}">${x[0]}</span><div><strong>${x[1]}</strong><small>${x[2]}</small></div></article>`).join('')}</div>`;}
-  function table(items, withOwner=false){
-    return `<div class="rd-table-scroll"><table class="rd-table"><thead><tr><th>COMPLAINT</th><th>CATEGORY</th>${withOwner?'<th>SUBMITTED BY</th><th>ASSIGNED TO</th>':'<th>DATE</th>'}<th>PRIORITY</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>${items.length?items.map(x=>{
-      const searchable=[x.id,x.title,x.category,x.submittedBy,x.owner,x.status,x.priority,x.date,x.description].filter(Boolean).join(' ').toLowerCase();
-      return `<tr data-search="${escapeHTML(searchable)}" data-status="${escapeHTML(x.status||'')}" data-priority="${escapeHTML(x.priority||'')}"><td><strong>${escapeHTML(x.title)}</strong><span class="rd-subtle">#${escapeHTML(x.id)}</span></td><td>${escapeHTML(x.category)}</td>${withOwner?`<td>${escapeHTML(x.submittedBy||'Demo User')}</td><td>${escapeHTML(x.owner||'Unassigned')}</td>`:`<td>${escapeHTML(x.date)}</td>`}<td>${badge(x.priority)}</td><td>${badge(x.status)}</td><td><button type="button" class="rd-btn rd-btn-light" data-action="view" data-id="${escapeHTML(x.id)}">View</button></td></tr>`;
-    }).join(''):'<tr class="rd-empty-row"><td class="rd-empty" colspan="7">No complaints to display.</td></tr>'}</tbody></table></div>`;
-  }
+  function table(items, withOwner=false){return `<div class="rd-table-scroll"><table class="rd-table"><thead><tr><th>COMPLAINT</th><th>CATEGORY</th>${withOwner?'<th>SUBMITTED BY</th><th>ASSIGNED TO</th>':'<th>DATE</th>'}<th>PRIORITY</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>${items.length?items.map(x=>`<tr><td><strong>${escapeHTML(x.title)}</strong><span class="rd-subtle">#${escapeHTML(x.id)}</span></td><td>${escapeHTML(x.category)}</td>${withOwner?`<td>${escapeHTML(x.submittedBy||'Demo User')}</td><td>${escapeHTML(x.owner||'Unassigned')}</td>`:`<td>${escapeHTML(x.date)}</td>`}<td>${badge(x.priority)}</td><td>${badge(x.status)}</td><td><button class="rd-btn rd-btn-light" data-action="view" data-id="${escapeHTML(x.id)}">View</button></td></tr>`).join(''):'<tr><td class="rd-empty" colspan="7">No complaints to display.</td></tr>'}</tbody></table></div>`;}
   function pageHead(title,desc,action=''){return `<div class="rd-page-head"><div><h2>${title}</h2><p>${desc}</p></div>${action}</div>`;}
   function hero(){return `<section class="rd-hero"><div><span class="rd-eyebrow">${config.badge}</span><h1>${config.welcome}</h1><p>${config.desc}</p></div><div class="rd-hero-mark">✓</div></section>`;}
   function chartCard(){return `<section class="rd-card"><h3>Complaint activity · Last 7 days</h3><div class="rd-chart">${[35,52,45,72,58,83,66,92,74,86,61,78].map((v,i)=>`<div class="rd-bar" style="height:${v}%"><small>${['M','T','W','T','F','S','S','M','T','W','T','F'][i]}</small></div>`).join('')}</div></section>`;}
@@ -109,101 +107,23 @@
     bindPage(view);
   }
   function bindPage(view){
-    $('#trackForm')?.addEventListener('submit',e=>{
-      e.preventDefault();
-      const id=$('#trackId').value.trim().toUpperCase();
-      const item=getRows().find(x=>String(x.id).toUpperCase()===id);
-      $('#trackResult').innerHTML=item?`<b>${escapeHTML(item.title)}</b><p>${badge(item.status)} &nbsp; ${escapeHTML(item.date)}</p><span class="rd-subtle">Assigned to: ${escapeHTML(item.owner||'Not assigned')}</span>`:'No complaint found with that reference. Please check the ID.';
-    });
+    $('#tableSearch')?.addEventListener('input',filterComplaintTable);$('#statusFilter')?.addEventListener('change',filterComplaintTable);$('#priorityFilter')?.addEventListener('change',filterComplaintTable);
+    $('#peopleSearch')?.addEventListener('input',filterPeople);$('#peopleRoleFilter')?.addEventListener('change',filterPeople);
+    $('#staffSearch')?.addEventListener('input',e=>{const q=e.target.value.toLowerCase();$('.rd-table tbody')?.querySelectorAll('tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none');});
+    $('#trackForm')?.addEventListener('submit',e=>{e.preventDefault();const id=$('#trackId').value.trim().toUpperCase();const item=getRows().find(x=>x.id.toUpperCase()===id);$('#trackResult').innerHTML=item?`<b>${escapeHTML(item.title)}</b><p>${badge(item.status)} &nbsp; ${escapeHTML(item.date)}</p><span class="rd-subtle">Assigned to: ${escapeHTML(item.owner||'Not assigned')}</span>`:'No complaint found with that reference. Please check the ID.';});
     $('#profilePageEdit')?.addEventListener('click',openProfile);
-    // Apply current filter state immediately after each page render.
-    if(view==='complaints') filterComplaintTable();
-    if(view==='users') filterPeople();
-    if(view==='assignments'||view==='workload') filterStaff();
   }
-  function filterPeople(){
-    const q=($('#peopleSearch')?.value||'').trim().toLowerCase();
-    const r=$('#peopleRoleFilter')?.value||'';
-    $('.people-table tbody')?.querySelectorAll('tr').forEach(row=>{
-      const text=row.textContent.toLowerCase();
-      const roleCell=row.children[2]?.textContent.trim()||'';
-      row.style.display=text.includes(q)&&(!r||roleCell===r)?'':'none';
-    });
-  }
-  function filterStaff(){
-    const q=($('#staffSearch')?.value||'').trim().toLowerCase();
-    const tbody=$('.rd-table tbody');
-    tbody?.querySelectorAll('tr').forEach(row=>{
-      row.style.display=row.textContent.toLowerCase().includes(q)?'':'none';
-    });
-  }
-  function filterComplaintTable(){
-    const q=($('#tableSearch')?.value||'').trim().toLowerCase();
-    const st=$('#statusFilter')?.value||'';
-    const pr=$('#priorityFilter')?.value||'';
-    $('#complaintTable .rd-search-empty')?.remove();
-    const rows=$('#complaintTable tbody')?.querySelectorAll('tr')||[];
-    let visible=0, realRows=0;
-    rows.forEach(row=>{
-      if(row.classList.contains('rd-empty-row')) { row.style.display='none'; return; }
-      realRows++;
-      const text=(row.dataset.search||row.textContent).toLowerCase();
-      const matches=text.includes(q)&&(!st||row.dataset.status===st)&&(!pr||row.dataset.priority===pr);
-      row.style.display=matches?'':'none';
-      if(matches) visible++;
-    });
-    if(realRows>0 && visible===0){
-      const tbody=$('#complaintTable tbody');
-      const tr=document.createElement('tr');tr.className='rd-search-empty';
-      tr.innerHTML='<td class="rd-empty" colspan="7">No matching complaints found.</td>';
-      tbody?.appendChild(tr);
-    }
-  }
-  // Delegated handlers survive page/table re-renders and work for all four roles.
-  root.addEventListener('input',e=>{
-    if(e.target.matches('#tableSearch')) filterComplaintTable();
-    if(e.target.matches('#peopleSearch')) filterPeople();
-    if(e.target.matches('#staffSearch')) filterStaff();
-  });
-  root.addEventListener('change',e=>{
-    if(e.target.matches('#statusFilter,#priorityFilter')) filterComplaintTable();
-    if(e.target.matches('#peopleRoleFilter')) filterPeople();
-  });
+  function filterPeople(){const q=($('#peopleSearch')?.value||'').toLowerCase(),r=$('#peopleRoleFilter')?.value||'';$('.people-table tbody')?.querySelectorAll('tr').forEach(row=>{const text=row.textContent.toLowerCase();const roleCell=row.children[2]?.textContent.trim()||'';row.style.display=text.includes(q)&&(!r||roleCell===r)?'':'none';});}
+  function filterComplaintTable(){const q=($('#tableSearch')?.value||'').toLowerCase(),st=$('#statusFilter')?.value||'',pr=$('#priorityFilter')?.value||'';let items=getRows();if(role==='user')items=items.filter(x=>x.submittedBy===user.name||x.submittedBy==='Demo User');if(role==='staff')items=items.filter(x=>x.owner===user.name||x.owner==='Taylor Reed');if(activeComplaintMode==='progress')items=items.filter(x=>x.status==='In Progress');if(activeComplaintMode==='completed')items=items.filter(x=>x.status==='Resolved');items=items.filter(x=>(`${x.id} ${x.title} ${x.category} ${x.submittedBy||''} ${x.owner||''} ${x.status} ${x.priority} ${x.date} ${x.description||''}`.toLowerCase().includes(q))&&(!st||x.status===st)&&(!pr||x.priority===pr));$('#complaintTable').innerHTML=table(items,role==='admin'||role==='manager');}
   nav.addEventListener('click',e=>{const a=e.target.closest('[data-view]');if(!a)return;e.preventDefault();render(a.dataset.view);});
-  root.addEventListener('click',e=>{
-    const viewLink=e.target.closest('[data-view]');
-    if(viewLink){e.preventDefault();render(viewLink.dataset.view);return;}
-    const viewButton=e.target.closest('button[data-action="view"][data-id]');
-    if(viewButton){
-      e.preventDefault();
-      const item=getRows().find(x=>String(x.id)===String(viewButton.dataset.id));
-      if(item) openComplaint(item);
-      else alert('Complaint details could not be found. Please refresh the dashboard.');
-    }
-  });
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-view]');if(a){e.preventDefault();render(a.dataset.view);return;}const b=e.target.closest('[data-action="view"]');if(b){const item=getRows().find(x=>x.id===b.dataset.id);if(item)openComplaint(item);}});
   const modal=$('#profileModal');
   const complaintModal=$('#complaintModal');
-  const photoLightbox=$('#photoLightbox');
-  function openPhotoPreview(src){
-    if(!src) return;
-    $('#photoLightboxImage').src=src;
-    photoLightbox?.classList.add('open');
-    photoLightbox?.setAttribute('aria-hidden','false');
+  function updateCropPreview(){
+    ['X','Y','Zoom'].forEach(k=>{const el=$(`#crop${k}`);if(el){const key=k.toLowerCase();el.value=photoCrop[key];$(`#crop${k}Value`).textContent=k==='Zoom'?`${photoCrop[key]}%`:`${photoCrop[key]}%`;}});
+    const img=$('#profilePhotoPreview img');if(img)img.style.cssText=`object-fit:cover;object-position:${photoCrop.x}% ${photoCrop.y}%;transform:scale(${photoCrop.zoom/100});transform-origin:center`;
   }
-  function closePhotoPreview(){
-    photoLightbox?.classList.remove('open');
-    photoLightbox?.setAttribute('aria-hidden','true');
-    if($('#photoLightboxImage')) $('#photoLightboxImage').src='';
-  }
-  // Capture phase prevents the sidebar profile button from opening the editor
-  // when the user specifically clicks the photo to preview it.
-  document.addEventListener('click',e=>{
-    const photo=e.target.closest('.rd-avatar-image, .rd-photo-preview img');
-    if(photo){e.preventDefault();e.stopPropagation();openPhotoPreview(photo.src);}
-  },true);
-  $('#closePhotoLightbox')?.addEventListener('click',closePhotoPreview);
-  photoLightbox?.addEventListener('click',e=>{if(e.target===photoLightbox)closePhotoPreview();});
-  function openProfile(){ $('#profileName').value=user.name;$('#profileEmail').value=user.email;$('#profileRole').value=user.label;$('#profilePhotoInput').value='';$('#profilePhotoPreview').innerHTML=avatarMarkup(user.name,profilePhoto);modal.classList.add('open');modal.setAttribute('aria-hidden','false');}
+  function openProfile(){ $('#profileName').value=user.name;$('#profileEmail').value=user.email;$('#profileRole').value=user.label;$('#profilePhotoInput').value='';$('#profilePhotoPreview').innerHTML=avatarMarkup(user.name,profilePhoto);updateCropPreview();modal.classList.add('open');modal.setAttribute('aria-hidden','false');}
   function closeProfile(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
   function openComplaint(item){
     const fields=[['Complaint ID',item.id],['Category',item.category],['Submitted',item.date],['Priority',item.priority||'Medium'],['Status',item.status],['Submitted by',item.submittedBy||'Demo User'],['Assigned staff',item.owner||'Unassigned']];
@@ -216,12 +136,14 @@
     const file=e.target.files?.[0];if(!file)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Please choose a JPG, PNG or WEBP image.');e.target.value='';return;}
     if(file.size>2*1024*1024){alert('Image must be 2 MB or smaller.');e.target.value='';return;}
-    const reader=new FileReader();reader.onload=()=>{$('#profilePhotoPreview').innerHTML=avatarMarkup(user.name,reader.result);profilePhoto=String(reader.result);};reader.readAsDataURL(file);
+    const reader=new FileReader();reader.onload=()=>{profilePhoto=String(reader.result);photoCrop={x:50,y:50,zoom:100};$('#profilePhotoPreview').innerHTML=avatarMarkup(user.name,profilePhoto);updateCropPreview();};reader.readAsDataURL(file);
   });
+  ['X','Y','Zoom'].forEach(k=>$('#crop'+k)?.addEventListener('input',e=>{photoCrop[k.toLowerCase()]=Number(e.target.value);updateCropPreview();}));
+  $('#resetPhotoCrop')?.addEventListener('click',()=>{photoCrop={x:50,y:50,zoom:100};updateCropPreview();});
   $('#editProfileBtn')?.addEventListener('click',openProfile);$('#closeProfile')?.addEventListener('click',closeProfile);$('#cancelProfile')?.addEventListener('click',closeProfile);modal?.addEventListener('click',e=>{if(e.target===modal)closeProfile();});
   $('#closeComplaint')?.addEventListener('click',closeComplaint);$('#closeComplaintButton')?.addEventListener('click',closeComplaint);complaintModal?.addEventListener('click',e=>{if(e.target===complaintModal)closeComplaint();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeProfile();closeComplaint();closePhotoPreview();}});
-  $('#profileForm')?.addEventListener('submit',e=>{e.preventDefault();user.name=$('#profileName').value.trim();user.email=$('#profileEmail').value.trim();localStorage.setItem(photoKey,profilePhoto);sessionStorage.setItem('rd_demo_session',JSON.stringify(user));$('#sideName').textContent=user.name;$('#sideAvatar').innerHTML=avatarMarkup(user.name,profilePhoto);modal.classList.remove('open');modal.setAttribute('aria-hidden','true');render(root.dataset.view||'overview');});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeProfile();closeComplaint();}});
+  $('#profileForm')?.addEventListener('submit',e=>{e.preventDefault();user.name=$('#profileName').value.trim();user.email=$('#profileEmail').value.trim();localStorage.setItem(photoKey,profilePhoto);save(cropKey,photoCrop);sessionStorage.setItem('rd_demo_session',JSON.stringify(user));$('#sideName').textContent=user.name;$('#sideAvatar').innerHTML=avatarMarkup(user.name,profilePhoto);modal.classList.remove('open');modal.setAttribute('aria-hidden','true');render(root.dataset.view||'overview');});
   $('#logoutBtn')?.addEventListener('click',e=>{e.preventDefault();sessionStorage.removeItem('rd_demo_session');location.href='login.html';});
   render('overview');
 })();

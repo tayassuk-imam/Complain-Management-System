@@ -27,7 +27,7 @@
 
     <section class="rd-main">
       <header class="rd-topbar">
-        <div class="rd-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search complaints, users, or IDs..."></div>
+        <div class="rd-topbar-title"><b>Workspace overview</b><small>ResolveDesk complaint management</small></div>
         <div class="rd-top-actions"><button class="rd-icon-btn" type="button" aria-label="Notifications">♧<i></i></button><div class="rd-date" id="todayDate"></div><button class="rd-role-pill" type="button" id="roleBadge">Workspace ▾</button></div>
       </header>
       <main class="rd-content" id="dashboardRoot" aria-live="polite"></main>
@@ -42,8 +42,18 @@
         <label>Full name<input id="profileName" maxlength="60" required></label>
         <label>Email address<input id="profileEmail" type="email" required></label>
         <label>Account role<input id="profileRole" disabled></label>
+        <div class="rd-photo-editor"><span class="rd-photo-preview" id="profilePhotoPreview">A</span><div><b>Profile photo</b><small>Choose a JPG, PNG or WEBP image (max 2 MB).</small><input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp"></div></div>
         <div class="rd-modal-actions"><button class="rd-btn rd-btn-light" id="cancelProfile" type="button">Cancel</button><button class="rd-btn rd-btn-primary" type="submit">Save changes</button></div>
       </form>
+    </div>
+  </div>
+
+  <div class="rd-modal" id="complaintModal" aria-hidden="true">
+    <div class="rd-modal-card rd-detail-card" role="dialog" aria-modal="true" aria-labelledby="complaintModalTitle">
+      <button class="rd-modal-close" id="closeComplaint" type="button" aria-label="Close">×</button>
+      <span class="rd-eyebrow">COMPLAINT DETAILS</span><h2 id="complaintModalTitle">Complaint</h2>
+      <div id="complaintDetails" class="rd-detail-grid"></div>
+      <div class="rd-modal-actions"><button class="rd-btn rd-btn-primary" id="closeComplaintButton" type="button">Close</button></div>
     </div>
   </div>
   <script src="assets/app.js"></script>

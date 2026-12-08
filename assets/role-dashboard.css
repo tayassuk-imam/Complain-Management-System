@@ -7,3 +7,17 @@
 /* ResolveDesk interaction fixes: avatar photos, detail modal, single lower search */
 .rd-topbar-title b{display:block;font:800 14px Manrope;color:#211b3c}.rd-topbar-title small{display:block;margin-top:3px;color:#89859f;font-size:10px}.rd-avatar-image{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}.rd-photo-editor{display:flex;align-items:center;gap:13px;padding:12px;background:#f8f6ff;border:1px solid #eee9fb;border-radius:12px;margin-top:8px}.rd-photo-preview{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:linear-gradient(140deg,#a56bff,#6334d9);color:#fff;font-size:20px;font-weight:800}.rd-photo-editor b,.rd-photo-editor small{display:block}.rd-photo-editor b{font-size:11px;color:#37304f}.rd-photo-editor small{font-size:9px;color:#85819b;margin:3px 0 7px}.rd-photo-editor input{max-width:100%;font-size:10px!important;padding:7px!important;background:#fff}.rd-detail-card{width:min(100%,620px);max-height:85vh;overflow:auto}.rd-detail-card h2{padding-right:25px}.rd-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}.rd-detail-item,.rd-detail-description{padding:12px;border:1px solid #eeeaf6;background:#fbfaff;border-radius:10px;min-width:0}.rd-detail-item small,.rd-detail-item b{display:block}.rd-detail-item small,.rd-detail-description>b{font-size:9px;color:#8b86a2;text-transform:uppercase;letter-spacing:.5px}.rd-detail-item b{font-size:11px;color:#292442;margin-top:5px;overflow-wrap:anywhere}.rd-detail-description{grid-column:1/-1}.rd-detail-description p{font-size:12px;line-height:1.6;color:#4d4964;margin:7px 0 0;white-space:pre-wrap}.rd-toolbar input:focus{border-color:#9677e8;box-shadow:0 0 0 3px #9677e81c}.rd-table tbody tr[style*="display: none"]{display:none!important}
 @media(max-width:520px){.rd-detail-grid{grid-template-columns:1fr}.rd-detail-description{grid-column:auto}.rd-topbar-title small{display:none}}
+
+/* Reliable complaint search and profile photo preview */
+.rd-avatar{width:42px;height:42px;min-width:42px;min-height:42px;overflow:hidden;border-radius:50%;padding:0;position:relative}
+.rd-avatar-image{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:50% 35%;border-radius:50%;cursor:zoom-in}
+.rd-photo-preview{overflow:hidden;border-radius:50%;width:58px;height:58px;flex:0 0 58px;cursor:zoom-in}
+.rd-photo-preview img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%;border-radius:50%;cursor:zoom-in}
+.rd-profile{overflow:hidden}
+.rd-toolbar input[type="search"]{min-width:220px;flex:1}
+.rd-table tbody tr[style*="display: none"]{display:none!important}
+.rd-photo-lightbox{display:none;position:fixed;inset:0;z-index:300;background:rgba(17,12,36,.86);align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.rd-photo-lightbox.open{display:flex}
+.rd-photo-lightbox img{display:block;width:min(82vw,560px);height:min(82vw,560px);max-height:82vh;object-fit:contain;border-radius:16px;background:#fff;box-shadow:0 24px 80px #0008;cursor:default}
+.rd-photo-lightbox-close{position:absolute;top:20px;right:24px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#241a43;font-size:28px;line-height:1;cursor:pointer}
+@media(max-width:520px){.rd-photo-lightbox{padding:14px}.rd-photo-lightbox img{width:90vw;height:90vw}.rd-photo-lightbox-close{top:10px;right:10px}}

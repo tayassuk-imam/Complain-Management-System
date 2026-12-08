@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/role-dashboard.css">
+  <link rel="stylesheet" href="assets/role-dashboard.css?v=20261208-fix2">
 </head>
 <body class="dashboard-mode rd-app">
   <div class="rd-layout">
@@ -56,6 +56,11 @@
       <div class="rd-modal-actions"><button class="rd-btn rd-btn-primary" id="closeComplaintButton" type="button">Close</button></div>
     </div>
   </div>
-  <script src="assets/app.js"></script>
+
+  <div class="rd-photo-lightbox" id="photoLightbox" aria-hidden="true">
+    <button type="button" class="rd-photo-lightbox-close" id="closePhotoLightbox" aria-label="Close photo preview">×</button>
+    <img id="photoLightboxImage" alt="Profile photo enlarged preview">
+  </div>
+  <script src="assets/app.js?v=20261208-fix2"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/role-dashboard.css?v=20261208-fix2">
+  <link rel="stylesheet" href="assets/role-dashboard.css">
 </head>
 <body class="dashboard-mode rd-app">
   <div class="rd-layout">
@@ -42,7 +42,17 @@
         <label>Full name<input id="profileName" maxlength="60" required></label>
         <label>Email address<input id="profileEmail" type="email" required></label>
         <label>Account role<input id="profileRole" disabled></label>
-        <div class="rd-photo-editor"><span class="rd-photo-preview" id="profilePhotoPreview">A</span><div><b>Profile photo</b><small>Choose a JPG, PNG or WEBP image (max 2 MB).</small><input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp"></div></div>
+        <div class="rd-photo-editor rd-photo-editor-crop">
+          <span class="rd-photo-preview" id="profilePhotoPreview">A</span>
+          <div class="rd-photo-controls">
+            <b>Profile photo</b><small>Upload a JPG, PNG or WEBP image (max 2 MB), then adjust the crop.</small>
+            <input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp">
+            <label class="rd-crop-control">Horizontal position <output id="cropXValue">50%</output><input id="cropX" type="range" min="0" max="100" value="50"></label>
+            <label class="rd-crop-control">Vertical position <output id="cropYValue">50%</output><input id="cropY" type="range" min="0" max="100" value="50"></label>
+            <label class="rd-crop-control">Zoom <output id="cropZoomValue">100%</output><input id="cropZoom" type="range" min="100" max="250" value="100"></label>
+            <button class="rd-btn rd-btn-light rd-crop-reset" id="resetPhotoCrop" type="button">Reset crop</button>
+          </div>
+        </div>
         <div class="rd-modal-actions"><button class="rd-btn rd-btn-light" id="cancelProfile" type="button">Cancel</button><button class="rd-btn rd-btn-primary" type="submit">Save changes</button></div>
       </form>
     </div>
@@ -56,11 +66,6 @@
       <div class="rd-modal-actions"><button class="rd-btn rd-btn-primary" id="closeComplaintButton" type="button">Close</button></div>
     </div>
   </div>
-
-  <div class="rd-photo-lightbox" id="photoLightbox" aria-hidden="true">
-    <button type="button" class="rd-photo-lightbox-close" id="closePhotoLightbox" aria-label="Close photo preview">×</button>
-    <img id="photoLightboxImage" alt="Profile photo enlarged preview">
-  </div>
-  <script src="assets/app.js?v=20261208-fix2"></script>
+  <script src="assets/app.js"></script>
 </body>
 </html>

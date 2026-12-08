@@ -111,10 +111,24 @@
     bindPhotoPreview(root);
   }
   function bindPage(view){
-    // Delegated handlers are attached to the stable dashboard root, so they
-    // continue working after the page section is re-rendered.
+    // Bind controls directly after every render. This avoids stale/delegated
+    // handlers when GitHub Pages replaces the dashboard section.
     $('#trackForm')?.addEventListener('submit',e=>{e.preventDefault();const id=$('#trackId').value.trim().toUpperCase();const item=getRows().find(x=>String(x.id).toUpperCase()===id);$('#trackResult').innerHTML=item?`<b>${escapeHTML(item.title)}</b><p>${badge(item.status)} &nbsp; ${escapeHTML(item.date)}</p><span class="rd-subtle">Assigned to: ${escapeHTML(item.owner||'Not assigned')}</span>`:'No complaint found with that reference. Please check the ID.';});
     $('#profilePageEdit')?.addEventListener('click',openProfile);
+
+    const search = $('#tableSearch', root);
+    const status = $('#statusFilter', root);
+    const priority = $('#priorityFilter', root);
+    search?.addEventListener('input', e => { e.stopPropagation(); filterComplaintTable(); });
+    status?.addEventListener('change', e => { e.stopPropagation(); filterComplaintTable(); });
+    priority?.addEventListener('change', e => { e.stopPropagation(); filterComplaintTable(); });
+    $('#peopleSearch', root)?.addEventListener('input', e => { e.stopPropagation(); filterPeople(); });
+    $('#peopleRoleFilter', root)?.addEventListener('change', e => { e.stopPropagation(); filterPeople(); });
+    $('#staffSearch', root)?.addEventListener('input', e => {
+      e.stopPropagation();
+      const q=e.target.value.trim().toLowerCase();
+      root.querySelectorAll('.rd-table tbody tr').forEach(row => { row.hidden=!row.textContent.toLowerCase().includes(q); });
+    });
   }
   function filterPeople(){
     const q=($('#peopleSearch')?.value||'').trim().toLowerCase(), r=$('#peopleRoleFilter')?.value||'';
@@ -133,11 +147,24 @@
     });
   }
   function filterComplaintTable(){
-    const host=$('#complaintTable'); if(!host)return;
-    const existingTable=host.querySelector('table');
-    if(!existingTable)return;
-    existingTable.querySelector('tbody')?.remove();
-    existingTable.insertAdjacentHTML('beforeend',complaintRows(getComplaintViewRows(),role==='admin'||role==='manager'));
+    const host = $('#complaintTable', root);
+    if (!host) return;
+
+    // Replace the TBODY inside the actual TABLE. The previous code appended
+    // a TBODY to the wrapper DIV, so the visible table never changed.
+    const tableEl = host.querySelector('table.rd-table');
+    if (!tableEl) return;
+
+    const newBody = complaintRows(
+      getComplaintViewRows(),
+      role === 'admin' || role === 'manager'
+    );
+    const oldBody = tableEl.querySelector('tbody');
+    if (oldBody) {
+      oldBody.outerHTML = newBody;
+    } else {
+      tableEl.insertAdjacentHTML('beforeend', newBody);
+    }
   }
   nav.addEventListener('click',e=>{const a=e.target.closest('[data-view]');if(!a)return;e.preventDefault();render(a.dataset.view);});
   root.addEventListener('input',e=>{
@@ -149,10 +176,22 @@
     if(e.target.matches('#statusFilter,#priorityFilter')) filterComplaintTable();
     else if(e.target.matches('#peopleRoleFilter')) filterPeople();
   });
-  root.addEventListener('click',e=>{
-    const viewButton=e.target.closest('[data-action="view"]');
-    if(viewButton){e.preventDefault();const item=getRows().find(x=>String(x.id)===String(viewButton.dataset.id));if(item)openComplaint(item);return;}
-    const a=e.target.closest('[data-view]');if(a){e.preventDefault();render(a.dataset.view);}
+  root.addEventListener('click', e => {
+    const viewButton = e.target.closest('button[data-action="view"]');
+    if (viewButton && root.contains(viewButton)) {
+      e.preventDefault();
+      e.stopPropagation();
+      const complaintId = viewButton.getAttribute('data-id');
+      const item = getRows().find(x => String(x.id) === String(complaintId));
+      if (item) openComplaint(item);
+      return;
+    }
+
+    const viewLink = e.target.closest('[data-view]');
+    if (viewLink && root.contains(viewLink)) {
+      e.preventDefault();
+      render(viewLink.getAttribute('data-view'));
+    }
   });
   const modal=$('#profileModal');
   const complaintModal=$('#complaintModal');
